@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Jacobs Camping Birthday</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+
+      :root {
+        --page: #fdf3e3;
+        --page-2: #fdeeda;
+        --ink: #3d2c1e;
+        --ink-soft: #7a5f49;
+        --card: #fffaf1;
+        --card-line: #f0dcc0;
+        --accent: #e4572e;
+        --accent-ink: #ffffff;
+        --teal: #0e7c7b;
+        --gold: #f2a007;
+        --shadow: 0 18px 40px rgba(120, 72, 20, .16);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page: #221812;
+          --page-2: #2b1d14;
+          --ink: #f7e8d5;
+          --ink-soft: #c9ab8d;
+          --card: #2f2117;
+          --card-line: #4d3826;
+          --accent: #ff7a4d;
+          --accent-ink: #26150c;
+          --teal: #3ec6c4;
+          --gold: #ffb52e;
+          --shadow: 0 18px 40px rgba(0,0,0,.45);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(900px 480px at 15% -80px, rgba(242,160,7,.20), transparent 60%),
+          radial-gradient(800px 420px at 95% -60px, rgba(14,124,123,.16), transparent 60%),
+          linear-gradient(180deg, var(--page), var(--page-2));
+        color: var(--ink);
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 20px 16px 40px;
+      }
+
+      .intro { text-align: center; margin: 6px auto 14px; max-width: 640px; }
+      .intro h1 {
+        font-family: "Baloo 2", "Nunito", sans-serif;
+        font-size: clamp(1.7rem, 4.5vw, 2.5rem);
+        line-height: 1.08;
+        margin: 0 0 6px;
+        letter-spacing: .2px;
+      }
+      .intro h1 .thirty { color: var(--accent); }
+      .intro p { margin: 0; color: var(--ink-soft); font-size: 1.02rem; font-weight: 600; }
+
+      /* ---------- HUD ---------- */
+      .hud {
+        display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+        justify-content: space-between; margin-bottom: 10px;
+      }
+      .hud-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .pill {
+        background: var(--card); border: 1.5px solid var(--card-line);
+        border-radius: 999px; padding: 6px 14px;
+        font-weight: 800; font-size: .92rem; display: inline-flex; align-items: center; gap: 7px;
+      }
+      .pill .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: inset 0 -2px 0 rgba(0,0,0,.18); }
+      .pill .dot.teal { background: var(--teal); }
+      .hud-btn {
+        font-family: inherit; font-weight: 800; font-size: .92rem;
+        background: var(--card); color: var(--ink);
+        border: 1.5px solid var(--card-line); border-radius: 999px;
+        padding: 6px 16px; cursor: pointer; min-height: 38px;
+      }
+      .hud-btn:hover { border-color: var(--gold); }
+      .hud-btn:focus-visible, .big-btn:focus-visible, .touch-btn:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+      .progress-shell {
+        flex: 1 1 180px; min-width: 150px; height: 14px;
+        background: var(--card); border: 1.5px solid var(--card-line);
+        border-radius: 999px; overflow: hidden; position: relative;
+      }
+      .progress-fill {
+        height: 100%; width: 0%;
+        background: repeating-linear-gradient(45deg, var(--gold) 0 12px, #ffbe3d 12px 24px);
+        transition: width .15s linear;
+      }
+      .progress-flag { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-size: 10px; line-height: 1; }
+
+      /* ---------- Stage ---------- */
+      .stage {
+        position: relative;
+        background: #8ed8f2;
+        border-radius: 20px;
+        border: 3px solid var(--card-line);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; touch-action: none; }
+
+      .overlay {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+        text-align: center; padding: 24px;
+        overflow-y: auto; overscroll-behavior: contain;
+        background: rgba(38, 20, 8, .52);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+      }
+      .overlay[hidden] { display: none; }
+      .overlay .card {
+        margin: auto;
+        background: var(--card); color: var(--ink);
+        border-radius: 18px; padding: 26px 28px; max-width: 480px; width: 100%;
+        box-shadow: 0 20px 50px rgba(0,0,0,.35);
+        border: 2px solid var(--card-line);
+      }
+      .overlay h2 {
+        font-family: "Baloo 2", sans-serif; margin: 0 0 8px;
+        font-size: clamp(1.6rem, 5vw, 2.3rem); line-height: 1.1;
+      }
+      .overlay h2 .thirty { color: var(--accent); }
+      .overlay p { margin: 0 0 14px; color: var(--ink-soft); font-weight: 600; line-height: 1.5; }
+      .overlay p:last-of-type { margin-bottom: 18px; }
+      .big-btn {
+        font-family: "Baloo 2", sans-serif; font-size: 1.15rem; font-weight: 800;
+        background: var(--accent); color: var(--accent-ink);
+        border: none; border-radius: 999px; padding: 12px 32px; min-height: 52px;
+        cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.22);
+      }
+      .big-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,.22); }
+      .howto {
+        display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px;
+      }
+      .howto span {
+        background: var(--page-2); border: 1.5px solid var(--card-line);
+        border-radius: 999px; padding: 5px 12px; font-size: .85rem; font-weight: 800;
+      }
+      .win-stats { font-size: .95rem; }
+      .win-stats strong { color: var(--accent); }
+
+      /* ---------- Touch controls ---------- */
+      .touch-controls {
+        display: none;
+        justify-content: space-between; align-items: center;
+        margin-top: 14px; gap: 12px;
+      }
+      .touch-side { display: flex; gap: 12px; }
+      .touch-btn {
+        width: 64px; height: 64px; border-radius: 50%;
+        border: 2px solid var(--card-line); background: var(--card); color: var(--ink);
+        font-size: 1.5rem; font-weight: 800; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        user-select: none; -webkit-user-select: none; touch-action: none;
+        box-shadow: 0 4px 0 rgba(0,0,0,.12);
+      }
+      .touch-btn.pressed { background: var(--gold); transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+      .touch-btn.jump { width: 76px; height: 76px; background: var(--accent); color: var(--accent-ink); border-color: transparent; font-size: 1rem; font-family: "Baloo 2", sans-serif; }
+      .touch-btn.jump.pressed { background: var(--gold); color: #26150c; }
+      @media (hover: none), (max-width: 700px) {
+        .touch-controls { display: flex; }
+      }
+
+      .keys-hint { text-align: center; color: var(--ink-soft); font-weight: 700; font-size: .9rem; margin-top: 14px; }
+      .keys-hint kbd {
+        font-family: inherit; background: var(--card); border: 1.5px solid var(--card-line);
+        border-bottom-width: 3px; border-radius: 6px; padding: 1px 7px; font-size: .82rem; color: var(--ink);
+      }
+      .foot { text-align: center; color: var(--ink-soft); font-size: .88rem; font-weight: 600; margin-top: 18px; }
+
+      @media (max-width: 560px) {
+        .wrap { padding: 14px 10px 32px; }
+        /* On phones the canvas is short, so the start/win cards take the
+           full screen like a proper birthday-card pop-up. */
+        .overlay { position: fixed; inset: 0; z-index: 60; padding: 16px; }
+        .overlay .card { padding: 16px 16px 18px; border-radius: 14px; }
+        .overlay h2 { font-size: 1.45rem; margin-bottom: 6px; }
+        .overlay p { font-size: .92rem; line-height: 1.42; margin-bottom: 10px; }
+        .overlay p:last-of-type { margin-bottom: 12px; }
+        .howto { gap: 6px; margin-bottom: 12px; }
+        .howto span { font-size: .78rem; padding: 4px 9px; }
+        .big-btn { font-size: 1.05rem; padding: 10px 26px; min-height: 48px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="intro">
+        <h1>The <span class="thirty">Jacob&rsquo;s 30th</span> Birthday Camp-Out</h1>
+        <p>Run, hop over the tents, don&rsquo;t fall in the lake, grab the marshmallows, and reach the big 3-0 campfire — your digi-buddies are cheering you on the whole way.</p>
+      </div>
+
+      <div class="hud" aria-label="Game status">
+        <div class="hud-group">
+          <span class="pill"><span class="dot"></span><span id="cupcakeLabel">Marshmallows: 0 / 8</span></span>
+          <span class="pill"><span class="dot teal"></span><span id="timeLabel">Time: 0:00</span></span>
+        </div>
+        <div class="progress-shell" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+          <span class="progress-flag">⚑</span>
+        </div>
+        <div class="hud-group">
+          <button class="hud-btn" id="soundBtn" type="button" aria-label="Toggle sound">Sound: On</button>
+          <button class="hud-btn" id="restartBtn" type="button">Restart</button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="game" width="960" height="540" aria-label="Birthday platformer game canvas"></canvas>
+
+        <div class="overlay" id="startOverlay">
+          <div class="card">
+            <h2>Ready, Jacob?</h2>
+            <p>One little trail stands between you and your 30th birthday campfire. Hop clean over the tents, whatever you do don&rsquo;t land in the lake — and eight marshmallows are hiding along the way.</p>
+            <div class="howto">
+              <span>← → or A / D to run</span>
+              <span>Space / W / ↑ to jump</span>
+              <span>On phones: use the buttons</span>
+            </div>
+            <button class="big-btn" id="startBtn" type="button">Start the Adventure</button>
+          </div>
+        </div>
+
+        <div class="overlay" id="winOverlay" hidden>
+          <div class="card">
+            <h2>Happy <span class="thirty">30th</span> Birthday, Jacob!</h2>
+            <p>You made it to the 30th birthday campfire! Another year older, another trail cleared — and a whole crew of digi-buddies who think you&rsquo;re the best camper they know.</p>
+            <p class="win-stats" id="winStats">Cupcakes: 8 / 8 · Time: 0:00</p>
+            <button class="big-btn" id="againBtn" type="button">Play Again</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="touch-controls" aria-label="Touch controls">
+        <div class="touch-side">
+          <button class="touch-btn" id="btnLeft" type="button" aria-label="Move left">◀</button>
+          <button class="touch-btn" id="btnRight" type="button" aria-label="Move right">▶</button>
+        </div>
+        <button class="touch-btn jump" id="btnJump" type="button" aria-label="Jump">JUMP</button>
+      </div>
+
+      <p class="keys-hint">Keyboard: <kbd>←</kbd> <kbd>→</kbd> to run &nbsp;·&nbsp; <kbd>Space</kbd> to jump &nbsp;·&nbsp; <kbd>R</kbd> to restart</p>
+      <p class="foot">A little birthday card you can play — made for Jacob, turning 30.</p>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var canvas = document.getElementById("game");
+        var ctx = canvas.getContext("2d");
+        var W = 960, H = 540;
+        var GROUND_Y = 452;
+        var LEVEL_W = 3360;
+        var FLAG_X = 3180;
+
+        var startOverlay = document.getElementById("startOverlay");
+        var winOverlay = document.getElementById("winOverlay");
+        var cupcakeLabel = document.getElementById("cupcakeLabel");
+        var timeLabel = document.getElementById("timeLabel");
+        var progressFill = document.getElementById("progressFill");
+        var winStats = document.getElementById("winStats");
+
+        /* ---------------- Audio (tiny WebAudio bleeps) ---------------- */
+        var audioCtx = null, soundOn = true;
+        function ensureAudio() {
+          if (!audioCtx) {
+            try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+          }
+          if (audioCtx && audioCtx.state === "suspended") { audioCtx.resume(); }
+        }
+        function beep(freq, dur, type, vol, when, slideTo) {
+          if (!soundOn || !audioCtx) return;
+          var t = audioCtx.currentTime + (when || 0);
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = type || "square";
+          o.frequency.setValueAtTime(freq, t);
+          if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+          g.gain.setValueAtTime(vol || 0.06, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(t); o.stop(t + dur + 0.02);
+        }
+        function sndJump()    { beep(300, 0.16, "square", 0.05, 0, 640); }
+        function sndCollect() { beep(880, 0.09, "square", 0.06, 0); beep(1320, 0.14, "square", 0.06, 0.08); }
+        function sndBump()    { beep(140, 0.1, "square", 0.05, 0, 90); }
+        function sndWin() {
+          var notes = [523, 659, 784, 1047, 784, 1047, 1319];
+          for (var i = 0; i < notes.length; i++) beep(notes[i], 0.22, "triangle", 0.09, i * 0.14);
+        }
+
+        /* ---------------- Level data ---------------- */
+        // Solid obstacles you can stand on: cakes (wide) and candles (tall, thin)
+        function cake(x, tiers) { return { kind: "cake", x: x, w: 118, h: tiers === 3 ? 96 : 68, tiers: tiers, hue: x % 3 }; }
+        function candle(x)      { return { kind: "candle", x: x, w: 34, h: 92 }; }
+        var solids = [
+          candle(560),
+          cake(880, 2),
+          candle(1290), candle(1360),
+          cake(1660, 3),
+          candle(2050),
+          cake(2330, 2),
+          candle(2720), candle(2790),
+          cake(2950, 2)
+        ];
+        solids.forEach(function (s) { s.y = GROUND_Y - s.h; });
+
+        // Lake spans — no ground here; fall in and you splash back to the bank
+        var lakes = [ { x: 300, w: 120 }, { x: 1450, w: 160 }, { x: 2120, w: 160 } ];
+        function lakeAt(px) {
+          for (var li = 0; li < lakes.length; li++) {
+            var L = lakes[li];
+            if (px > L.x + 4 && px < L.x + L.w - 4) return L;
+          }
+          return null;
+        }
+
+        // One-way floating platforms (cake stands)
+        var platforms = [
+          { x: 1020, y: 330, w: 130, h: 14 },
+          { x: 1780, y: 316, w: 130, h: 14 },
+          { x: 2470, y: 330, w: 130, h: 14 }
+        ];
+
+        var cupcakeSpots = [
+          { x: 620, y: 330 }, { x: 945, y: 300 }, { x: 1085, y: 272 },
+          { x: 1470, y: 356 }, { x: 1865, y: 258 }, { x: 2150, y: 356 },
+          { x: 2535, y: 272 }, { x: 3015, y: 300 }
+        ];
+
+        // Digi-buddies cheering along the course
+        var buddies = [
+          { x: 250,  type: 0, msg: "Hi Jacob! Let's go!" },
+          { x: 760,  type: 1, msg: "Hop the tents!" },
+          { x: 1520, type: 2, msg: "Mind the lake!" },
+          { x: 2200, type: 3, msg: "Halfway there — nice!" },
+          { x: 2900, type: 1, msg: "The campfire is so close!" },
+          { x: 3260, type: 0, msg: "You did it!!" }
+        ];
+
+        /* ---------------- Game state ---------------- */
+        var state = "ready"; // ready | playing | won
+        var player, cupcakes, particles, confetti, camX, startTime, elapsed, flagDrop, winTimer, bumpCooldown;
+
+        function reset() {
+          player = { x: 60, y: GROUND_Y - 46, w: 38, h: 46, vx: 0, vy: 0, onGround: false, face: 1, walkPhase: 0, squash: 0 };
+          cupcakes = cupcakeSpots.map(function (c) { return { x: c.x, y: c.y, taken: false, bob: Math.random() * 6.28 }; });
+          particles = [];
+          confetti = [];
+          camX = 0; elapsed = 0; startTime = 0; flagDrop = 0; winTimer = 0; bumpCooldown = 0;
+          updateHud();
+        }
+
+        function collected() { return cupcakes.filter(function (c) { return c.taken; }).length; }
+
+        function fmtTime(s) {
+          var m = Math.floor(s / 60), ss = Math.floor(s % 60);
+          return m + ":" + (ss < 10 ? "0" : "") + ss;
+        }
+        function updateHud() {
+          cupcakeLabel.textContent = "Marshmallows: " + collected() + " / " + cupcakes.length;
+          timeLabel.textContent = "Time: " + fmtTime(elapsed);
+          progressFill.style.width = Math.min(100, Math.max(0, (player.x / FLAG_X) * 100)) + "%";
+        }
+
+        /* ---------------- Input ---------------- */
+        var keys = { left: false, right: false, jump: false };
+        var jumpQueued = false;
+        var jumpBuffer = 0, coyote = 0;
+
+        function onKey(down) {
+          return function (e) {
+            var k = e.key;
+            if (k === "ArrowLeft" || k === "a" || k === "A") { keys.left = down; e.preventDefault(); }
+            else if (k === "ArrowRight" || k === "d" || k === "D") { keys.right = down; e.preventDefault(); }
+            else if (k === " " || k === "ArrowUp" || k === "w" || k === "W") {
+              if (down && !keys.jump) jumpQueued = true;
+              keys.jump = down; e.preventDefault();
+            }
+            else if ((k === "r" || k === "R") && down) { startGame(); }
+          };
+        }
+        window.addEventListener("keydown", onKey(true));
+        window.addEventListener("keyup", onKey(false));
+
+        function bindTouch(id, prop) {
+          var el = document.getElementById(id);
+          function dn(e) { e.preventDefault(); ensureAudio(); keys[prop] = true; if (prop === "jump") jumpQueued = true; el.classList.add("pressed"); }
+          function up(e) { e.preventDefault(); keys[prop] = false; el.classList.remove("pressed"); }
+          el.addEventListener("pointerdown", dn);
+          el.addEventListener("pointerup", up);
+          el.addEventListener("pointerleave", up);
+          el.addEventListener("pointercancel", up);
+        }
+        bindTouch("btnLeft", "left");
+        bindTouch("btnRight", "right");
+        bindTouch("btnJump", "jump");
+        canvas.addEventListener("pointerdown", function () { ensureAudio(); });
+
+        /* ---------------- Physics ---------------- */
+        var GRAV = 0.58, MOVE = 4.3, JUMP_V = -15.6;
+
+        function update(dt) {
+          if (state !== "playing") return;
+          elapsed = (performance.now() - startTime) / 1000;
+
+          var prevBottom = player.y + player.h;
+          var prevTop = player.y;
+          var prevRight = player.x + player.w;
+          var prevLeft = player.x;
+
+          if (keys.left)  { player.vx = -MOVE; player.face = -1; }
+          else if (keys.right) { player.vx = MOVE; player.face = 1; }
+          else player.vx = 0;
+
+          // Forgiving jump timing: a press just before landing still counts
+          // (jump buffer), and a press just after running off an edge does too
+          // (coyote time) — so a candle hop never eats the player's jump.
+          if (jumpQueued) { jumpQueued = false; jumpBuffer = 9; }
+          if (player.onGround) coyote = 7; else if (coyote > 0) coyote -= dt;
+          if (jumpBuffer > 0) jumpBuffer -= dt;
+          if (jumpBuffer > 0 && (player.onGround || coyote > 0)) {
+            jumpBuffer = 0; coyote = 0;
+            player.vy = JUMP_V; player.onGround = false; player.squash = -4;
+            sndJump();
+            puff(player.x + player.w / 2, player.y + player.h, 5);
+          }
+
+          player.vy += GRAV;
+          if (player.vy > 16) player.vy = 16;
+          player.x += player.vx * dt;
+          player.y += player.vy * dt;
+          if (player.vx !== 0 && player.onGround) player.walkPhase += 0.22 * dt;
+          if (player.squash > 0) player.squash -= 0.5 * dt;
+          if (player.squash < 0) player.squash += 0.5 * dt;
+          if (bumpCooldown > 0) bumpCooldown -= dt;
+
+          if (player.x < 0) player.x = 0;
+          if (player.x > LEVEL_W - player.w) player.x = LEVEL_W - player.w;
+
+          player.onGround = false;
+
+          // Ground (with lake gaps)
+          var pcx = player.x + player.w / 2;
+          var inLake = lakeAt(pcx);
+          if (!inLake && player.y + player.h >= GROUND_Y) {
+            if (player.vy > 6) puff(player.x + player.w / 2, GROUND_Y, 4);
+            player.y = GROUND_Y - player.h; player.vy = 0; player.onGround = true;
+          }
+          // Fell in the lake — splash and climb out on the near bank
+          if (player.y > GROUND_Y + 24) {
+            var L2 = inLake || lakeAt(player.x) || lakes[0];
+            puff(player.x + player.w / 2, GROUND_Y + 10, 8);
+            sndBump();
+            player.x = Math.max(0, L2.x - 64);
+            player.y = GROUND_Y - player.h; player.vy = 0; player.onGround = true;
+          }
+
+          // Solid obstacles (cakes & candles) — can stand on top
+          for (var i = 0; i < solids.length; i++) {
+            var s = solids[i];
+            if (overlap(player, s)) {
+              if (prevBottom <= s.y + 10 && player.vy >= 0) {
+                player.y = s.y - player.h; player.vy = 0; player.onGround = true;
+              } else if (prevTop >= s.y + s.h - 1 && player.vy < 0) {
+                player.y = s.y + s.h; player.vy = 0;
+              } else if (prevRight <= s.x + 1) {
+                player.x = s.x - player.w; bump();
+              } else if (prevLeft >= s.x + s.w - 1) {
+                player.x = s.x + s.w; bump();
+              }
+            }
+          }
+
+          // One-way platforms
+          for (var j = 0; j < platforms.length; j++) {
+            var p = platforms[j];
+            if (player.vy >= 0 && prevBottom <= p.y + 8 &&
+                player.y + player.h >= p.y && player.y + player.h <= p.y + 26 &&
+                player.x + player.w > p.x + 4 && player.x < p.x + p.w - 4) {
+              player.y = p.y - player.h; player.vy = 0; player.onGround = true;
+            }
+          }
+
+          // Cupcakes
+          for (var c = 0; c < cupcakes.length; c++) {
+            var cup = cupcakes[c];
+            if (!cup.taken) {
+              var dx = (player.x + player.w / 2) - cup.x, dy = (player.y + player.h / 2) - cup.y;
+              if (dx * dx + dy * dy < 42 * 42) {
+                cup.taken = true; sndCollect();
+                sparkle(cup.x, cup.y);
+                updateHud();
+              }
+            }
+          }
+
+          // Flag!
+          if (player.x + player.w >= FLAG_X + 8) { winGame(); }
+
+          // Camera
+          var target = player.x + player.w / 2 - W / 2;
+          if (target < 0) target = 0;
+          if (target > LEVEL_W - W) target = LEVEL_W - W;
+          camX += (target - camX) * 0.12;
+
+          updateParticles(dt);
+          updateHud();
+        }
+
+        function overlap(a, b) {
+          return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+        }
+        function bump() {
+          if (bumpCooldown <= 0) { sndBump(); bumpCooldown = 18; }
+        }
+
+        function puff(x, y, n) {
+          for (var i = 0; i < n; i++)
+            particles.push({ x: x + (Math.random() - 0.5) * 22, y: y - 2, vx: (Math.random() - 0.5) * 1.4, vy: -Math.random() * 1.1, life: 22, max: 22, kind: "puff" });
+        }
+        function sparkle(x, y) {
+          for (var i = 0; i < 10; i++) {
+            var a = (i / 10) * Math.PI * 2;
+            particles.push({ x: x, y: y, vx: Math.cos(a) * 2.2, vy: Math.sin(a) * 2.2 - 0.6, life: 26, max: 26, kind: "star" });
+          }
+        }
+        function updateParticles(dt) {
+          for (var i = particles.length - 1; i >= 0; i--) {
+            var p = particles[i];
+            p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.kind === "star" ? 0.06 : -0.01) * dt; p.life -= dt;
+            if (p.life <= 0) particles.splice(i, 1);
+          }
+          for (var j = confetti.length - 1; j >= 0; j--) {
+            var f = confetti[j];
+            f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 0.05 * dt; f.rot += f.vr * dt;
+            if (f.y > H + 20) confetti.splice(j, 1);
+          }
+        }
+
+        function winGame() {
+          state = "won";
+          sndWin();
+          winStats.innerHTML = "Marshmallows: <strong>" + collected() + " / " + cupcakes.length + "</strong> · Time: <strong>" + fmtTime(elapsed) + "</strong>";
+          var colors = ["#e4572e", "#f2a007", "#0e7c7b", "#ef6aa5", "#5b8def", "#7bc950"];
+          var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var n = reduce ? 30 : 130;
+          for (var i = 0; i < n; i++) {
+            confetti.push({
+              x: FLAG_X - camX + (Math.random() - 0.5) * 320, y: -20 - Math.random() * 160,
+              vx: (Math.random() - 0.5) * 1.6, vy: 1 + Math.random() * 2,
+              w: 6 + Math.random() * 6, h: 4 + Math.random() * 5,
+              rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.25,
+              color: colors[i % colors.length]
+            });
+          }
+        }
+
+        /* ---------------- Drawing helpers ---------------- */
+        function rr(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+
+        function drawBackground(t) {
+          var sky = ctx.createLinearGradient(0, 0, 0, H);
+          sky.addColorStop(0, "#7fd4f7"); sky.addColorStop(0.65, "#bdeffb"); sky.addColorStop(1, "#fdf3d8");
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+          // Sun
+          ctx.fillStyle = "#ffd94d";
+          ctx.beginPath(); ctx.arc(856, 74, 34, 0, 6.29); ctx.fill();
+          ctx.fillStyle = "rgba(255,217,77,.35)";
+          ctx.beginPath(); ctx.arc(856, 74, 48, 0, 6.29); ctx.fill();
+
+          // Clouds (parallax)
+          ctx.fillStyle = "rgba(255,255,255,.92)";
+          var ci, cx;
+          for (ci = 0; ci < 7; ci++) {
+            cx = ((ci * 340 + 90 - camX * 0.25) % (W + 260) + (W + 260)) % (W + 260) - 130;
+            cloud(cx, 52 + (ci % 3) * 44, 0.8 + (ci % 2) * 0.35);
+          }
+          // Hills (parallax)
+          ctx.fillStyle = "#a5dd8f";
+          for (ci = 0; ci < 5; ci++) {
+            cx = ((ci * 420 + 60 - camX * 0.45) % (W + 420) + (W + 420)) % (W + 420) - 210;
+            ctx.beginPath(); ctx.arc(cx, GROUND_Y + 46, 190, Math.PI, 0); ctx.fill();
+          }
+          ctx.fillStyle = "#8fd07a";
+          for (ci = 0; ci < 4; ci++) {
+            cx = ((ci * 520 + 260 - camX * 0.6) % (W + 460) + (W + 460)) % (W + 460) - 230;
+            ctx.beginPath(); ctx.arc(cx, GROUND_Y + 52, 150, Math.PI, 0); ctx.fill();
+          }
+
+          // Bunting strung across the top (world space)
+          var cols = ["#e4572e", "#f2a007", "#0e7c7b", "#ef6aa5", "#5b8def"];
+          ctx.strokeStyle = "rgba(90,60,30,.35)"; ctx.lineWidth = 2;
+          var startSeg = Math.floor(camX / 320) * 320;
+          for (var sx = startSeg; sx < camX + W + 320; sx += 320) {
+            var x0 = sx - camX, x1 = x0 + 320, midY = 66;
+            ctx.beginPath(); ctx.moveTo(x0, 18);
+            ctx.quadraticCurveTo(x0 + 160, midY + 26, x1, 18); ctx.stroke();
+            for (var f = 0; f < 8; f++) {
+              var tt = (f + 0.5) / 8;
+              var bx = x0 + 320 * tt;
+              var by = (1 - tt) * (1 - tt) * 18 + 2 * (1 - tt) * tt * (midY + 26) + tt * tt * 18;
+              ctx.fillStyle = cols[(Math.floor(sx / 320) * 8 + f) % 5 < 0 ? 0 : (Math.floor(sx / 320 + f) % 5 + 5) % 5];
+              ctx.beginPath();
+              ctx.moveTo(bx - 11, by - 2); ctx.lineTo(bx + 11, by - 2); ctx.lineTo(bx, by + 20);
+              ctx.closePath(); ctx.fill();
+            }
+          }
+
+          // Ground — a long party table / cake board
+          ctx.fillStyle = "#7a5a36"; ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+          ctx.fillStyle = "#5f9e46"; ctx.fillRect(0, GROUND_Y, W, 10);
+          ctx.fillStyle = "#4c8a38"; ctx.fillRect(0, GROUND_Y - 6, W, 8);
+          // sprinkles on the ground edge
+          var sp = ["#e4572e", "#f2a007", "#0e7c7b", "#ef6aa5", "#5b8def"];
+          for (var gx = Math.floor(camX / 46) * 46; gx < camX + W + 46; gx += 46) {
+            ctx.save();
+            ctx.translate(gx - camX + 20, GROUND_Y + 26 + ((gx / 46) % 3) * 18);
+            ctx.rotate(((gx / 46) % 5) * 0.7);
+            ctx.fillStyle = sp[Math.abs(Math.floor(gx / 46)) % 5];
+            rr(-8, -2.5, 16, 5, 2.5); ctx.fill();
+            ctx.restore();
+          }
+          // Lakes (world space, drawn over the ground)
+          for (var lk = 0; lk < lakes.length; lk++) {
+            var L3 = lakes[lk], lx = L3.x - camX;
+            if (lx + L3.w < -20 || lx > W + 20) continue;
+            var wg = ctx.createLinearGradient(0, GROUND_Y, 0, GROUND_Y + 44);
+            wg.addColorStop(0, "#57b7e8"); wg.addColorStop(1, "#1f6fb5");
+            ctx.fillStyle = wg;
+            ctx.fillRect(lx, GROUND_Y - 2, L3.w, 46);
+            ctx.strokeStyle = "rgba(255,255,255,.65)"; ctx.lineWidth = 2;
+            for (var wv = 0; wv < 3; wv++) {
+              var wx = lx + 12 + wv * (L3.w - 24) / 2 + Math.sin(t * 0.004 + wv * 2 + L3.x) * 3;
+              ctx.beginPath(); ctx.arc(wx, GROUND_Y + 10 + wv * 9, 7, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+            }
+          }
+          void t;
+        }
+        function cloud(x, y, s) {
+          ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, 0, 6.29); ctx.arc(24, -6, 28, 0, 6.29); ctx.arc(52, 0, 20, 0, 6.29); ctx.arc(26, 8, 24, 0, 6.29);
+          ctx.fill(); ctx.restore();
+        }
+
+        function drawCake(s) {
+          // A-frame tent (stands in the old cake slot)
+          var x = s.x - camX, y = s.y;
+          if (x + s.w < -40 || x > W + 40) return;
+          var palettes = [
+            { base: "#e4572e", dark: "#b93c1c", trim: "#ffd9a0" },
+            { base: "#0e7c7b", dark: "#095e5d", trim: "#ffe9b8" },
+            { base: "#f2a007", dark: "#c07d04", trim: "#fff3d6" }
+          ];
+          var pal = palettes[s.hue % palettes.length];
+          var apexX = x + s.w / 2, baseY = GROUND_Y;
+          // back panel
+          ctx.fillStyle = pal.dark;
+          ctx.beginPath();
+          ctx.moveTo(apexX + 10, y + 6); ctx.lineTo(x + s.w - 2, baseY); ctx.lineTo(x + s.w - 26, baseY);
+          ctx.closePath(); ctx.fill();
+          // main A-frame
+          ctx.fillStyle = pal.base;
+          ctx.beginPath();
+          ctx.moveTo(apexX, y); ctx.lineTo(x + s.w - 8, baseY); ctx.lineTo(x + 8, baseY);
+          ctx.closePath(); ctx.fill();
+          // ridge shading
+          ctx.fillStyle = "rgba(0,0,0,.13)";
+          ctx.beginPath();
+          ctx.moveTo(apexX, y); ctx.lineTo(x + s.w - 8, baseY); ctx.lineTo(apexX, baseY);
+          ctx.closePath(); ctx.fill();
+          // door
+          ctx.fillStyle = "#3a2413";
+          ctx.beginPath();
+          ctx.moveTo(apexX, y + s.h * 0.38); ctx.lineTo(apexX + s.w * 0.17, baseY); ctx.lineTo(apexX - s.w * 0.17, baseY);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = pal.trim;
+          ctx.beginPath();
+          ctx.moveTo(apexX, y + s.h * 0.38); ctx.lineTo(apexX + s.w * 0.17, baseY); ctx.lineTo(apexX, baseY);
+          ctx.closePath(); ctx.fill();
+          // top loop + guy lines
+          ctx.strokeStyle = "#5a3a1a"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(x + 8, baseY); ctx.lineTo(x - 8, baseY); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x + s.w - 8, baseY); ctx.lineTo(x + s.w + 8, baseY); ctx.stroke();
+        }
+
+        function drawCandle(s, t) {
+          // Teepee (stands in the old candle slot)
+          var cx = s.x - camX + s.w / 2, baseY = GROUND_Y;
+          if (cx < -60 || cx > W + 60) return;
+          var halfW = 34, topY = baseY - s.h - 16;
+          // poles sticking out of the top
+          ctx.strokeStyle = "#7a4a21"; ctx.lineWidth = 3;
+          var flick = Math.sin(t * 0.002 + s.x) * 1.2;
+          ctx.beginPath();
+          ctx.moveTo(cx - 7, topY + 16); ctx.lineTo(cx - 11 + flick, topY - 12);
+          ctx.moveTo(cx, topY + 14); ctx.lineTo(cx + flick, topY - 15);
+          ctx.moveTo(cx + 7, topY + 16); ctx.lineTo(cx + 11 + flick, topY - 12);
+          ctx.stroke();
+          // cone body
+          ctx.fillStyle = "#e8cf9f";
+          ctx.beginPath();
+          ctx.moveTo(cx, topY); ctx.lineTo(cx + halfW, baseY); ctx.lineTo(cx - halfW, baseY);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "rgba(0,0,0,.10)";
+          ctx.beginPath();
+          ctx.moveTo(cx, topY); ctx.lineTo(cx + halfW, baseY); ctx.lineTo(cx, baseY);
+          ctx.closePath(); ctx.fill();
+          // painted band
+          ctx.fillStyle = "#e4572e";
+          ctx.beginPath();
+          ctx.moveTo(cx - halfW * 0.52, baseY - s.h * 0.34);
+          ctx.lineTo(cx + halfW * 0.52, baseY - s.h * 0.34);
+          ctx.lineTo(cx + halfW * 0.66, baseY - s.h * 0.16);
+          ctx.lineTo(cx - halfW * 0.66, baseY - s.h * 0.16);
+          ctx.closePath(); ctx.fill();
+          // door
+          ctx.fillStyle = "#3a2413";
+          ctx.beginPath();
+          ctx.moveTo(cx, baseY - 34); ctx.lineTo(cx + 10, baseY); ctx.lineTo(cx - 10, baseY);
+          ctx.closePath(); ctx.fill();
+        }
+
+        function drawPlatform(p) {
+          var x = p.x - camX;
+          if (x + p.w < -20 || x > W + 20) return;
+          ctx.fillStyle = "#8a5a33";
+          ctx.fillRect(x + 10, p.y + p.h, 8, GROUND_Y - p.y - p.h);
+          ctx.fillRect(x + p.w - 18, p.y + p.h, 8, GROUND_Y - p.y - p.h);
+          ctx.fillStyle = "#a9743f"; rr(x, p.y, p.w, p.h, 7); ctx.fill();
+          ctx.fillStyle = "#c98d5e"; rr(x, p.y, p.w, 6, 3); ctx.fill();
+        }
+
+        function drawCupcake(c, t) {
+          // Toasted marshmallow on a stick (stands in the old cupcake slot)
+          if (c.taken) return;
+          var x = c.x - camX, y = c.y + Math.sin(t * 0.003 + c.bob) * 5;
+          if (x < -30 || x > W + 30) return;
+          ctx.fillStyle = "rgba(255,190,60,.3)";
+          ctx.beginPath(); ctx.arc(x, y, 21, 0, 6.29); ctx.fill();
+          // stick
+          ctx.strokeStyle = "#7a4a21"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(x + 7, y + 16); ctx.lineTo(x, y + 2); ctx.stroke();
+          // marshmallow body
+          ctx.fillStyle = "#fff8ee";
+          rr(x - 11, y - 13, 22, 19, 7); ctx.fill();
+          ctx.strokeStyle = "rgba(160,110,60,.45)"; ctx.lineWidth = 1.4;
+          rr(x - 11, y - 13, 22, 19, 7); ctx.stroke();
+          // toasted top
+          ctx.fillStyle = "#e0a458";
+          ctx.beginPath(); ctx.arc(x, y - 10, 6.5, 0, 6.29); ctx.fill();
+          ctx.fillStyle = "#b97a2e";
+          ctx.beginPath(); ctx.arc(x - 1, y - 11, 2.8, 0, 6.29); ctx.fill();
+        }
+
+        /* ----- Digi-buddy monsters (original chibi digital critters) ----- */
+        var buddyPalettes = [
+          { body: "#ffb03a", belly: "#fff1d6", ear: "#e4572e", name: "sun pup" },
+          { body: "#6fc3df", belly: "#eafaff", ear: "#3b7ea6", name: "aqua drake" },
+          { body: "#f28bb4", belly: "#fff0f6", ear: "#c2507f", name: "bubble bun" },
+          { body: "#8fd07a", belly: "#f4ffe9", ear: "#4e8f3a", name: "sproutle" }
+        ];
+        function drawMonster(cx, baseY, pal, scale, face, t, phase, isPlayer) {
+          ctx.save();
+          ctx.translate(cx, baseY);
+          ctx.scale(scale * face, scale);
+          var bob = isPlayer ? 0 : Math.sin(t * 0.004 + phase) * 3;
+          ctx.translate(0, bob);
+          // tail
+          ctx.strokeStyle = pal.ear; ctx.lineWidth = 7; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(-14, -14);
+          ctx.quadraticCurveTo(-28, -18 + Math.sin(t * 0.006 + phase) * 3, -26, -30); ctx.stroke();
+          // ears / horns
+          ctx.fillStyle = pal.ear;
+          ctx.beginPath(); ctx.moveTo(-13, -38); ctx.lineTo(-19, -56); ctx.lineTo(-4, -45); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(13, -38); ctx.lineTo(19, -56); ctx.lineTo(4, -45); ctx.closePath(); ctx.fill();
+          // body
+          ctx.fillStyle = pal.body;
+          ctx.beginPath(); ctx.arc(0, -22, 21, 0, 6.29); ctx.fill();
+          // belly
+          ctx.fillStyle = pal.belly;
+          ctx.beginPath(); ctx.ellipse(0, -14, 12, 10, 0, 0, 6.29); ctx.fill();
+          // feet
+          ctx.fillStyle = pal.ear;
+          ctx.beginPath(); ctx.ellipse(-10, -1.5, 8, 4.5, 0, 0, 6.29); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(10, -1.5, 8, 4.5, 0, 0, 6.29); ctx.fill();
+          // eyes
+          var blink = (Math.sin(t * 0.0011 + phase) > 0.97) ? 0.15 : 1;
+          ctx.fillStyle = "#2b1c10";
+          ctx.save(); ctx.translate(8, -27); ctx.scale(1, blink); ctx.beginPath(); ctx.arc(0, 0, 3.4, 0, 6.29); ctx.fill(); ctx.restore();
+          ctx.save(); ctx.translate(17, -27); ctx.scale(1, blink); ctx.beginPath(); ctx.arc(0, 0, 3.4, 0, 6.29); ctx.fill(); ctx.restore();
+          ctx.fillStyle = "#fff";
+          ctx.beginPath(); ctx.arc(9.2, -28.2, 1.2, 0, 6.29); ctx.fill();
+          ctx.beginPath(); ctx.arc(18.2, -28.2, 1.2, 0, 6.29); ctx.fill();
+          // snout + smile (faces +x; flipped by scale when facing left)
+          ctx.strokeStyle = "#2b1c10"; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(12.5, -20, 4.5, 0.15 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+          // cheek
+          ctx.fillStyle = "rgba(232,87,46,.35)";
+          ctx.beginPath(); ctx.arc(19, -19, 3.4, 0, 6.29); ctx.fill();
+          // little party hat
+          ctx.fillStyle = "#0e7c7b";
+          ctx.beginPath(); ctx.moveTo(2, -42); ctx.lineTo(15, -58); ctx.lineTo(20, -40); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#f2a007";
+          ctx.beginPath(); ctx.arc(15.5, -58, 3.6, 0, 6.29); ctx.fill();
+          ctx.restore();
+        }
+
+        function drawBuddy(b, t) {
+          var x = b.x - camX;
+          if (x < -70 || x > W + 90) return;
+          var pal = buddyPalettes[b.type % buddyPalettes.length];
+          drawMonster(x, GROUND_Y, pal, 0.82, 1, t, b.x * 0.7, false);
+          // speech bubble when the player is close
+          var dist = Math.abs(player.x - b.x);
+          if (dist < 250 && state !== "ready") {
+            ctx.font = "800 15px Nunito, sans-serif";
+            var tw = ctx.measureText(b.msg).width + 22;
+            var bx = Math.max(6, Math.min(W - tw - 6, x - tw / 2));
+            var by = GROUND_Y - 118 + Math.sin(t * 0.004 + b.x) * 2;
+            ctx.fillStyle = "rgba(255,255,255,.96)";
+            rr(bx, by, tw, 32, 12); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(x - 6, by + 31); ctx.lineTo(x + 8, by + 31); ctx.lineTo(x + 1, by + 42); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "#3d2c1e";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(b.msg, bx + tw / 2, by + 17);
+            ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+          }
+        }
+
+        function drawPlayer(t) {
+          var cx = player.x - camX + player.w / 2;
+          var baseY = player.y + player.h;
+          var pal = buddyPalettes[0];
+          ctx.save();
+          // squash & stretch shadow
+          ctx.fillStyle = "rgba(60,35,10,.25)";
+          var shScale = Math.max(0.35, 1 - (GROUND_Y - baseY) / 320);
+          ctx.beginPath(); ctx.ellipse(cx, GROUND_Y + 8, 22 * shScale + 6, 5.5, 0, 0, 6.29); ctx.fill();
+          ctx.restore();
+          var stretch = player.onGround ? 1 : 1.06;
+          ctx.save();
+          ctx.translate(0, 0);
+          drawMonster(cx, baseY + player.squash, pal, 1.02 * stretch, player.face, t, 0, true);
+          ctx.restore();
+          // running legs hint: tiny motion arcs when moving on ground
+          if (player.onGround && player.vx !== 0) {
+            ctx.strokeStyle = "rgba(228,87,46,.5)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+            var lp = Math.sin(player.walkPhase) * 7;
+            ctx.beginPath(); ctx.moveTo(cx - player.face * 4, baseY - 2); ctx.lineTo(cx - player.face * 4 - lp, baseY + 3); ctx.stroke();
+          }
+        }
+
+        function drawFlag(t) {
+          var x = FLAG_X - camX;
+          // the 30th birthday campfire at the base
+          ctx.fillStyle = "#8d8d94";
+          for (var st = 0; st < 7; st++) {
+            var sang = st / 7 * Math.PI - Math.PI;
+            ctx.beginPath(); ctx.arc(x + 80 + Math.cos(sang) * 40, GROUND_Y - 4 - Math.abs(Math.sin(sang)) * 3, 8, 0, 6.29); ctx.fill();
+          }
+          ctx.save(); ctx.translate(x + 80, GROUND_Y - 8);
+          ctx.fillStyle = "#7a4a21";
+          ctx.save(); ctx.rotate(0.5); rr(-30, -6, 60, 11, 5); ctx.fill(); ctx.restore();
+          ctx.save(); ctx.rotate(-0.5); rr(-30, -6, 60, 11, 5); ctx.fill(); ctx.restore();
+          ctx.restore();
+          var fl = Math.sin(t * 0.011) * 3;
+          ctx.fillStyle = "#e4572e";
+          ctx.beginPath();
+          ctx.moveTo(x + 62, GROUND_Y - 10);
+          ctx.quadraticCurveTo(x + 62, GROUND_Y - 44, x + 80 + fl, GROUND_Y - 58);
+          ctx.quadraticCurveTo(x + 98, GROUND_Y - 44, x + 98, GROUND_Y - 10);
+          ctx.quadraticCurveTo(x + 80, GROUND_Y - 2, x + 62, GROUND_Y - 10);
+          ctx.fill();
+          ctx.fillStyle = "#ffb52e";
+          ctx.beginPath();
+          ctx.moveTo(x + 70, GROUND_Y - 10);
+          ctx.quadraticCurveTo(x + 71, GROUND_Y - 32, x + 80 + fl * 0.6, GROUND_Y - 42);
+          ctx.quadraticCurveTo(x + 89, GROUND_Y - 32, x + 90, GROUND_Y - 10);
+          ctx.quadraticCurveTo(x + 80, GROUND_Y - 4, x + 70, GROUND_Y - 10);
+          ctx.fill();
+          // pole
+          ctx.fillStyle = "#e8e2d4"; ctx.fillRect(x - 3, GROUND_Y - 268, 7, 268);
+          ctx.fillStyle = "#b9b0a0"; ctx.fillRect(x - 3, GROUND_Y - 268, 3, 268);
+          // finial ball
+          ctx.fillStyle = "#f2a007";
+          ctx.beginPath(); ctx.arc(x + 0.5, GROUND_Y - 276, 9, 0, 6.29); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,.6)";
+          ctx.beginPath(); ctx.arc(x - 2.5, GROUND_Y - 279, 3, 0, 6.29); ctx.fill();
+          // flag — waves, and slides down when you win
+          var maxDrop = 268 - 74;
+          var fy = GROUND_Y - 268 + flagDrop;
+          var wave = Math.sin(t * 0.008) * 3;
+          ctx.fillStyle = "#e4572e";
+          ctx.beginPath();
+          ctx.moveTo(x + 4, fy);
+          ctx.quadraticCurveTo(x + 38, fy + 4 + wave, x + 68, fy + 10 + wave);
+          ctx.quadraticCurveTo(x + 38, fy + 20 + wave, x + 4, fy + 30);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#fff";
+          ctx.font = "800 17px 'Baloo 2', sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("30", x + 30, fy + 21 + wave * 0.6);
+          ctx.textAlign = "left";
+          if (flagDrop < maxDrop && state === "won") flagDrop += 2.2;
+        }
+
+        function drawConfetti() {
+          for (var i = 0; i < confetti.length; i++) {
+            var f = confetti[i];
+            ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot);
+            ctx.fillStyle = f.color; ctx.fillRect(-f.w / 2, -f.h / 2, f.w, f.h);
+            ctx.restore();
+          }
+        }
+
+        /* ---------------- Render ---------------- */
+        function render(t) {
+          ctx.clearRect(0, 0, W, H);
+          drawBackground(t);
+          var i;
+          for (i = 0; i < platforms.length; i++) drawPlatform(platforms[i]);
+          for (i = 0; i < solids.length; i++) {
+            if (solids[i].kind === "cake") drawCake(solids[i]); else drawCandle(solids[i], t);
+          }
+          for (i = 0; i < cupcakes.length; i++) drawCupcake(cupcakes[i], t);
+          drawFlag(t);
+          for (i = 0; i < buddies.length; i++) drawBuddy(buddies[i], t);
+          drawPlayer(t);
+          // particles (world -> screen)
+          ctx.save(); ctx.translate(-camX, 0); drawParticlesWorld(); ctx.restore();
+          drawConfetti();
+          if (state === "ready") {
+            ctx.fillStyle = "rgba(38,20,8,.18)"; ctx.fillRect(0, 0, W, H);
+          }
+        }
+        function drawParticlesWorld() {
+          for (var i = 0; i < particles.length; i++) {
+            var p = particles[i], a = Math.max(0, p.life / p.max);
+            if (p.kind === "puff") {
+              ctx.fillStyle = "rgba(255,255,255," + (0.55 * a) + ")";
+              ctx.beginPath(); ctx.arc(p.x, p.y, 6 * (1.3 - a * 0.3), 0, 6.29); ctx.fill();
+            } else {
+              ctx.fillStyle = "rgba(242,160,7," + a + ")";
+              ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.life * 0.2);
+              ctx.fillRect(-3.4, -1.2, 6.8, 2.4); ctx.fillRect(-1.2, -3.4, 2.4, 6.8);
+              ctx.restore();
+            }
+          }
+        }
+
+        /* ---------------- Loop ---------------- */
+        var lastTs = 0;
+        function loop(ts) {
+          var dt = Math.min(2.2, lastTs ? (ts - lastTs) / 16.7 : 1);
+          lastTs = ts;
+          if (state === "playing") update(dt);
+          else if (state === "won") {
+            updateParticles(dt);
+            winTimer += dt;
+          }
+          render(ts || 0);
+          requestAnimationFrame(loop);
+        }
+
+        /* ---------------- Flow ---------------- */
+        function startGame() {
+          ensureAudio();
+          reset();
+          state = "playing";
+          startTime = performance.now();
+          startOverlay.hidden = true;
+          winOverlay.hidden = true;
+        }
+        document.getElementById("startBtn").addEventListener("click", startGame);
+        document.getElementById("againBtn").addEventListener("click", startGame);
+        document.getElementById("restartBtn").addEventListener("click", function () {
+          if (state === "ready") return;
+          startGame();
+        });
+        var soundBtn = document.getElementById("soundBtn");
+        soundBtn.addEventListener("click", function () {
+          soundOn = !soundOn;
+          soundBtn.textContent = soundOn ? "Sound: On" : "Sound: Off";
+          if (soundOn) ensureAudio();
+        });
+
+        // Show win overlay shortly after the flag drop + confetti start
+        setInterval(function () {
+          if (state === "won" && winTimer > 55 && winOverlay.hidden) {
+            winOverlay.hidden = false;
+          }
+        }, 120);
+
+        reset();
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>
